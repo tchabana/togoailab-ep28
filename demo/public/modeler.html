@@ -32,7 +32,9 @@
       const { xml } = await modeleur.saveXML({ format: true });
       const { svg } = await modeleur.saveSVG();
       const r = await fetch('/api/modele', {
-        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ xml, svg }),
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Jeton-Edition': new URLSearchParams(location.search).get('jeton') ?? '' },
+        body: JSON.stringify({ xml, svg }),
       });
       indice.className = r.ok ? 'indice enregistre' : 'indice';
       indice.textContent = r.ok

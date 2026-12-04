@@ -124,7 +124,7 @@ async function afficherPuces() {
 $('#dossiers').addEventListener('click', (e) => { const id = e.target.dataset?.id; if (id) choisir(id); });
 
 function champ(f) {
-  const id = `c-${f.id}`;
+  const id = 'c-' + echapper(f.id);
   if (f.type === 'enum') {
     const opts = (f.values ?? []).map((v) => `<option value="${echapper(v.id)}">${echapper(v.name)}</option>`).join('');
     return `<label for="${id}">${echapper(f.label || f.id)}</label><select data-champ="${echapper(f.id)}">${opts}</select>`;

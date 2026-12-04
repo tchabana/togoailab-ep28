@@ -11,6 +11,10 @@ import {
 
 const ICI = import.meta.dirname;
 const PORT = Number(process.env.PORT ?? 3000);
+// par défaut, la démo n'écoute que sur ce poste ; HOST=0.0.0.0 pour l'exposer sur le réseau
+const HOST = process.env.HOST ?? '127.0.0.1';
+// si JETON_EDITION est défini, seul celui qui le connaît peut redéployer le schéma
+const JETON_EDITION = process.env.JETON_EDITION;
 const MODELE = 'ExtraitNaissance';
 // Pause dans chaque tâche automatique, pour que le public voie le jeton avancer.
 const PAUSE_MS = Number(process.env.PAUSE_MS ?? 1100);
@@ -124,7 +128,11 @@ app.get('/api/modele', async (_req, res) => {
 });
 
 app.put('/api/modele', async (req, res) => {
+  const origine = req.get('origin');
+  if (origine && origine.replace(/^https?:\/\//, '') !== req.get('host')) return res.status(403).json({ erreur: 'origine refusée' });
+  if (JETON_EDITION && req.get('x-jeton-edition') !== JETON_EDITION) return res.status(403).json({ erreur: 'jeton d\'édition requis' });
   const { xml, svg } = req.body;
+  if (typeof xml !== 'string' || /<(\w+:)?scriptTask\b/.test(xml)) return res.status(400).json({ erreur: 'schéma refusé' });
   await server.definitions.save(MODELE, xml, svg);
   diffuser({ type: 'modele' });
   res.json({ ok: true });
@@ -197,7 +205,7 @@ app.post('/api/taches/:id', async (req, res) => {
 
 app.get('/api/sms', (_req, res) => res.json(sms));
 
-app.listen(PORT, () => {
-  console.log(`Guichet BPMN prêt : http://localhost:${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`Guichet BPMN prêt : http://localhost:${PORT}${HOST === '127.0.0.1' ? '' : ` (écoute sur ${HOST})`}`);
   console.log(`Modéliser le processus : http://localhost:${PORT}/modeler.html`);
 });

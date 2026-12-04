@@ -20,6 +20,21 @@ npm start          # http://localhost:3000
 - `npm run demo` fait les deux : remise à zéro puis démarrage.
 - `PORT=4000 npm start` pour un autre port ; `PAUSE_MS=300` pour des tâches automatiques plus rapides.
 
+### Mettre la démo en ligne
+
+Par défaut, le serveur n'écoute que sur ce poste (127.0.0.1). Pour l'exposer :
+
+```bash
+HOST=0.0.0.0 JETON_EDITION=un-secret-long npm start
+```
+
+- `JETON_EDITION` protège le redéploiement du schéma : l'éditeur ne peut enregistrer que s'il est ouvert
+  avec `/modeler.html?jeton=un-secret-long`. Sans ce jeton, tout visiteur pourrait changer le processus
+  de tout le monde.
+- Les schémas contenant une tâche de script sont refusés, et les conditions s'exécutent dans le bac à
+  sable du moteur.
+- Tous les visiteurs partagent les mêmes dossiers : la démo n'a pas de comptes.
+
 ## Ce que vous voyez
 
 Le guichet reprend la matière d'un vrai guichet : formulaire papier, chemise cartonnée, tampons,
