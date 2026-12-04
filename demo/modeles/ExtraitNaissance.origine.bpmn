@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="ExtraitNaissance_definitions" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="ExtraitNaissance" name="Extrait d'acte de naissance" isExecutable="true">
+    <bpmn:startEvent id="Debut" name="Demande déposée">
+      <bpmn:outgoing>F_debut</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="T_Frais" name="Calculer les frais" camunda:delegateExpression="calculerFrais">
+      <bpmn:incoming>F_debut</bpmn:incoming>
+      <bpmn:outgoing>F_frais</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="T_Payer" name="Payer les frais" camunda:assignee="citoyen">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="moyen" label="Moyen de paiement" type="enum">
+            <camunda:value id="mobile" name="Mobile money (simulé)" />
+            <camunda:value id="carte" name="Carte bancaire (simulé)" />
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_frais</bpmn:incoming>
+      <bpmn:outgoing>F_paye</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:boundaryEvent id="Delai_Paiement" name="2 min sans paiement" attachedToRef="T_Payer">
+      <bpmn:outgoing>F_delai</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Delai_Paiement_def">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT2M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:serviceTask id="T_Annuler" name="Annuler la demande" camunda:delegateExpression="annulerDemande">
+      <bpmn:incoming>F_delai</bpmn:incoming>
+      <bpmn:outgoing>F_annule</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Fin_Annulee" name="Demande annulée">
+      <bpmn:incoming>F_annule</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="T_Instruire" name="Instruire la demande" camunda:assignee="agent">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="decision" label="Décision" type="enum">
+            <camunda:value id="conforme" name="Conforme" />
+            <camunda:value id="non_conforme" name="Non conforme" />
+          </camunda:formField>
+          <camunda:formField id="motif" label="Motif (si non conforme)" type="string" />
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>F_paye</bpmn:incoming>
+      <bpmn:outgoing>F_instruit</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Conforme" name="Demande conforme ?">
+      <bpmn:incoming>F_instruit</bpmn:incoming>
+      <bpmn:outgoing>F_oui</bpmn:outgoing>
+      <bpmn:outgoing>F_non</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T_Etablir" name="Établir l'extrait" camunda:delegateExpression="etablirExtrait">
+      <bpmn:incoming>F_oui</bpmn:incoming>
+      <bpmn:outgoing>F_etabli</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T_Sms" name="Prévenir le citoyen par SMS" camunda:delegateExpression="envoyerSmsDelivre">
+      <bpmn:incoming>F_etabli</bpmn:incoming>
+      <bpmn:outgoing>F_sms</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Fin_Delivre" name="Extrait délivré">
+      <bpmn:incoming>F_sms</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="T_Rejet" name="Notifier le rejet" camunda:delegateExpression="notifierRejet">
+      <bpmn:incoming>F_non</bpmn:incoming>
+      <bpmn:outgoing>F_rejete</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Fin_Rejetee" name="Demande rejetée">
+      <bpmn:incoming>F_rejete</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F_debut" sourceRef="Debut" targetRef="T_Frais" />
+    <bpmn:sequenceFlow id="F_frais" sourceRef="T_Frais" targetRef="T_Payer" />
+    <bpmn:sequenceFlow id="F_paye" sourceRef="T_Payer" targetRef="T_Instruire" />
+    <bpmn:sequenceFlow id="F_delai" sourceRef="Delai_Paiement" targetRef="T_Annuler" />
+    <bpmn:sequenceFlow id="F_annule" sourceRef="T_Annuler" targetRef="Fin_Annulee" />
+    <bpmn:sequenceFlow id="F_instruit" sourceRef="T_Instruire" targetRef="GW_Conforme" />
+    <bpmn:sequenceFlow id="F_oui" name="oui" sourceRef="GW_Conforme" targetRef="T_Etablir">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision == 'conforme'</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_non" name="non" sourceRef="GW_Conforme" targetRef="T_Rejet">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression" language="JavaScript">data.decision != 'conforme'</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="F_etabli" sourceRef="T_Etablir" targetRef="T_Sms" />
+    <bpmn:sequenceFlow id="F_sms" sourceRef="T_Sms" targetRef="Fin_Delivre" />
+    <bpmn:sequenceFlow id="F_rejete" sourceRef="T_Rejet" targetRef="Fin_Rejetee" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="ExtraitNaissance_diagram">
+    <bpmndi:BPMNPlane id="ExtraitNaissance_plane" bpmnElement="ExtraitNaissance">
+      <bpmndi:BPMNShape id="Debut_di" bpmnElement="Debut"><dc:Bounds x="172" y="212" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="146" y="255" width="88" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Frais_di" bpmnElement="T_Frais"><dc:Bounds x="260" y="190" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Payer_di" bpmnElement="T_Payer"><dc:Bounds x="420" y="190" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Delai_Paiement_di" bpmnElement="Delai_Paiement"><dc:Bounds x="452" y="252" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="492" y="290" width="70" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Annuler_di" bpmnElement="T_Annuler"><dc:Bounds x="420" y="350" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fin_Annulee_di" bpmnElement="Fin_Annulee"><dc:Bounds x="582" y="372" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="556" y="415" width="88" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Instruire_di" bpmnElement="T_Instruire"><dc:Bounds x="580" y="190" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Conforme_di" bpmnElement="GW_Conforme" isMarkerVisible="true"><dc:Bounds x="745" y="205" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="722" y="168" width="96" height="27" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Etablir_di" bpmnElement="T_Etablir"><dc:Bounds x="850" y="190" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Sms_di" bpmnElement="T_Sms"><dc:Bounds x="1130" y="190" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fin_Delivre_di" bpmnElement="Fin_Delivre"><dc:Bounds x="1292" y="212" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1274" y="255" width="72" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Rejet_di" bpmnElement="T_Rejet"><dc:Bounds x="850" y="350" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fin_Rejetee_di" bpmnElement="Fin_Rejetee"><dc:Bounds x="1012" y="372" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="988" y="415" width="84" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_debut_di" bpmnElement="F_debut"><di:waypoint x="208" y="230" /><di:waypoint x="260" y="230" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_frais_di" bpmnElement="F_frais"><di:waypoint x="360" y="230" /><di:waypoint x="420" y="230" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_paye_di" bpmnElement="F_paye"><di:waypoint x="520" y="230" /><di:waypoint x="580" y="230" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_delai_di" bpmnElement="F_delai"><di:waypoint x="470" y="288" /><di:waypoint x="470" y="350" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_annule_di" bpmnElement="F_annule"><di:waypoint x="520" y="390" /><di:waypoint x="582" y="390" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_instruit_di" bpmnElement="F_instruit"><di:waypoint x="680" y="230" /><di:waypoint x="745" y="230" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_oui_di" bpmnElement="F_oui"><di:waypoint x="795" y="230" /><di:waypoint x="850" y="230" /><bpmndi:BPMNLabel><dc:Bounds x="808" y="210" width="30" height="18" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_non_di" bpmnElement="F_non"><di:waypoint x="770" y="255" /><di:waypoint x="770" y="390" /><di:waypoint x="850" y="390" /><bpmndi:BPMNLabel><dc:Bounds x="778" y="300" width="30" height="18" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_etabli_di" bpmnElement="F_etabli"><di:waypoint x="950" y="230" /><di:waypoint x="1130" y="230" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_sms_di" bpmnElement="F_sms"><di:waypoint x="1230" y="230" /><di:waypoint x="1292" y="230" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_rejete_di" bpmnElement="F_rejete"><di:waypoint x="950" y="390" /><di:waypoint x="1012" y="390" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

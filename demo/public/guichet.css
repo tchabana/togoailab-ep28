@@ -1,0 +1,217 @@
+/* Guichet BPMN : la matière d'un guichet administratif (papier, chemise cartonnée, tampons,
+   parapheur, téléphone à touches) autour du schéma que le moteur exécute. */
+@font-face { font-family: Plex; src: url(polices/IBMPlexSans-Regular.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: Plex; src: url(polices/IBMPlexSans-Medium.woff2) format('woff2'); font-weight: 500; }
+@font-face { font-family: Plex; src: url(polices/IBMPlexSans-SemiBold.woff2) format('woff2'); font-weight: 600; }
+@font-face { font-family: Plex; src: url(polices/IBMPlexSans-Bold.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: PlexMono; src: url(polices/IBMPlexMono-Regular.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: PlexMono; src: url(polices/IBMPlexMono-SemiBold.woff2) format('woff2'); font-weight: 600; }
+
+:root {
+  --encre: #101418;
+  --gris: #5f5a50;
+  --kraft: #e7dcc4;        /* le comptoir */
+  --kraft-fonce: #cdbd9b;
+  --papier: #fffdf7;
+  --chemise: #f6cf3f;      /* la chemise cartonnée du dossier */
+  --chemise-fonce: #d9ab12;
+  --jeton: #ffce00;
+  --violet: #3b3486;       /* encre des tampons administratifs */
+  --fait: #006a4e;
+  --bloque: #c4122f;
+  --lcd: #b9c7a0;          /* écran du téléphone à touches */
+  --lcd-encre: #1d2a14;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: Plex, system-ui, sans-serif; color: var(--encre); background: var(--kraft);
+  font-size: 16px; display: grid; grid-template-rows: auto 1fr; overflow: hidden;
+}
+button, input, select { font: inherit; color: inherit; }
+.mono { font-family: PlexMono, ui-monospace, monospace; }
+.vide { color: var(--gris); font-size: 15px; margin: 6px 0; }
+
+/* ------------------------------------------------------------------ bandeau et onglets */
+header {
+  display: flex; align-items: flex-end; gap: 32px; padding: 10px 24px 0;
+  background: var(--encre); color: var(--papier); min-height: 62px;
+}
+.marque { display: flex; flex-direction: column; padding-bottom: 12px; }
+.marque .mono { font-size: 12px; letter-spacing: 0.18em; color: var(--chemise); }
+.marque strong { font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+.lien { color: var(--papier); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--chemise); margin-bottom: 16px; }
+
+/* chaque dossier est un onglet de classeur */
+#dossiers { display: flex; align-items: flex-end; gap: 4px; flex: 1; overflow-x: auto; overflow-y: hidden; }
+.puce {
+  border: 0; cursor: pointer; white-space: nowrap; font-family: PlexMono, monospace; font-size: 14px;
+  padding: 7px 18px 8px; background: var(--kraft-fonce); color: var(--encre);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+  transform: translateY(4px); transition: transform 0.15s;
+}
+.puce::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 8px; border: 1.5px solid currentColor; vertical-align: 1px; }
+.puce[data-statut="end"]::after { background: var(--fait); border-color: var(--fait); }
+.puce[data-statut="running"]::after { background: var(--jeton); }
+.puce:hover { transform: translateY(1px); }
+.puce.choisie { background: var(--chemise); transform: translateY(0); font-weight: 600; padding-bottom: 12px; }
+
+/* ------------------------------------------------------------------ trois zones */
+main { display: grid; grid-template-columns: 330px 1fr 370px; min-height: 0; }
+section { min-height: 0; overflow-y: auto; padding: 16px 20px 20px; }
+.zone {
+  font-family: PlexMono, monospace; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--gris); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+}
+.zone::after { content: ''; flex: 1; border-top: 1.5px dashed var(--kraft-fonce); }
+
+/* --------------------------------------------------------- le formulaire papier du citoyen */
+#citoyen { display: flex; flex-direction: column; }
+.formulaire {
+  background: var(--papier); padding: 14px 16px 16px; border: 1.5px solid var(--encre);
+  box-shadow: 5px 5px 0 var(--kraft-fonce);
+}
+.form-tete {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  font-weight: 600; font-size: 15px; line-height: 1.25; padding-bottom: 10px; margin-bottom: 4px;
+  border-bottom: 3px double var(--encre);
+}
+.form-tete .mono { font-size: 11px; font-weight: 400; color: var(--gris); border: 1px solid var(--gris); padding: 1px 5px; }
+.formulaire label, .feuille label {
+  display: block; font-family: PlexMono, monospace; font-size: 11px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--gris); margin: 10px 0 0;
+}
+.formulaire input, .feuille input, .feuille select {
+  width: 100%; padding: 3px 2px 4px; border: 0; border-bottom: 1.5px dotted var(--encre);
+  background: transparent; border-radius: 0; font-size: 17px; font-weight: 500;
+}
+.feuille select { border: 1.5px solid var(--encre); padding: 6px 4px; background: var(--papier); }
+input:focus, select:focus { outline: none; background: #fff4c4; }
+.bouton {
+  margin-top: 16px; width: 100%; padding: 11px; border: 2px solid var(--encre); background: var(--chemise);
+  font-weight: 700; cursor: pointer; border-radius: 0;
+}
+.bouton:hover { background: var(--jeton); }
+.bouton:active { transform: translate(2px, 2px); }
+.bouton:disabled { opacity: 0.5; cursor: default; }
+
+/* --------------------------------------------------------- le téléphone à touches */
+.portable {
+  margin: 20px auto 0; width: 214px; background: #24272b; border-radius: 30px 30px 38px 38px;
+  padding: 14px 16px 18px; flex-shrink: 0;
+}
+.ecouteur { width: 46px; height: 5px; border-radius: 3px; background: #4a4f55; margin: 0 auto 10px; }
+.ecran {
+  background: var(--lcd); color: var(--lcd-encre); border: 3px solid #121416; height: 176px;
+  padding: 6px 8px; overflow: hidden; font-size: 12px; line-height: 1.35;
+  box-shadow: inset 0 0 0 1px #9fae86;
+}
+.ecran .barre { display: flex; justify-content: space-between; font-size: 10px; border-bottom: 1px solid var(--lcd-encre); padding-bottom: 3px; margin-bottom: 5px; }
+.ecran .vide { color: var(--lcd-encre); font-size: 12px; opacity: 0.6; text-align: center; margin-top: 50px; }
+.sms { padding: 3px 0 6px; border-bottom: 1px dashed #7d8b68; }
+.sms .quand { display: block; font-size: 10px; opacity: 0.7; }
+.sms.nouveau { animation: clignote 0.35s steps(2) 4; }
+@keyframes clignote { 50% { background: var(--lcd-encre); color: var(--lcd); } }
+.touches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; margin-top: 14px; }
+.touches span {
+  background: #3a3e44; color: #d9dcd2; font-family: PlexMono, monospace; font-size: 12px; text-align: center;
+  border-radius: 9px; padding: 3px 0;
+}
+
+/* --------------------------------------------------------- le schéma et le jeton-chemise */
+#processus {
+  background: #fff; display: grid; grid-template-rows: 1fr auto; padding: 0; overflow: hidden;
+  border-left: 2px solid var(--encre); border-right: 2px solid var(--encre);
+}
+#canevas { min-height: 0; position: relative; }
+#canevas .bjs-container {
+  background-color: #fff;
+  background-image: radial-gradient(circle, #d6d9dc 1.1px, transparent 1.4px);
+  background-size: 24px 24px;
+}
+.djs-element.fait .djs-visual > :first-child { stroke: var(--fait) !important; stroke-width: 3px !important; }
+.djs-connection.fait .djs-visual > path { stroke: var(--fait) !important; stroke-width: 3px !important; }
+.djs-element.attente .djs-visual > :first-child { fill: #fff1b0 !important; stroke: var(--encre) !important; stroke-width: 3px !important; }
+.djs-element.arret .djs-visual > :first-child { stroke: var(--bloque) !important; stroke-width: 4px !important; }
+.jeton path { fill: var(--chemise); stroke: var(--encre); stroke-width: 2px; stroke-linejoin: round; pointer-events: none; }
+.jeton .languette { fill: var(--chemise-fonce); }
+.jeton-halo { fill: none; stroke: var(--jeton); stroke-width: 3px; pointer-events: none; animation: halo 1.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes halo { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(2.2); } }
+
+/* --------------------------------------------------------- la chemise du dossier */
+#chemise { padding: 0 22px 18px; background: #fff; }
+.vide-chemise { color: var(--gris); font-size: 15px; border-top: 1.5px dashed var(--kraft-fonce); padding: 16px 0 6px; }
+.chemise {
+  position: relative; background: var(--chemise); padding: 12px 14px 14px; margin-top: 22px;
+  border: 1.5px solid var(--chemise-fonce);
+}
+.chemise::before {   /* la languette de la chemise */
+  content: attr(data-numero); position: absolute; left: -1.5px; top: -24px; height: 24px; padding: 3px 16px 0 12px;
+  background: var(--chemise); border: 1.5px solid var(--chemise-fonce); border-bottom: 0;
+  font-family: PlexMono, monospace; font-weight: 600; font-size: 14px;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
+}
+.fiche {
+  background: var(--papier); padding: 12px 16px 14px; min-height: 196px; max-height: 31vh; overflow-y: auto;
+  background-image: repeating-linear-gradient(transparent 0 31px, #e9e3d4 31px 32px);
+}
+.fiche-tete { display: flex; align-items: baseline; gap: 14px; margin-bottom: 10px; }
+.fiche-tete strong { font-size: 19px; }
+.fiche-tete .mono { color: var(--gris); font-size: 13px; }
+.fiche-tete .etat { margin-left: auto; }
+.tampons { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+
+/* un tampon : double cadre, encre irrégulière, légèrement de travers */
+.tampon {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 5px 10px 4px; border: 3px double var(--violet); color: var(--violet);
+  font-family: PlexMono, monospace; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+  font-size: 12.5px; line-height: 1.15; text-align: center; max-width: 190px;
+  transform: rotate(var(--r, -2deg)); filter: url(#encre); opacity: 0.95; mix-blend-mode: multiply;
+}
+.tampon i { font-style: normal; font-weight: 400; font-size: 11px; letter-spacing: 0.06em; }
+.tampon.auto { border-style: solid; border-width: 2px; border-radius: 40% / 50%; padding: 6px 14px 5px; }
+.tampon.rouge { color: var(--bloque); border-color: var(--bloque); }
+.tampon.vert { color: var(--fait); border-color: var(--fait); }
+.tampon.final { font-size: 17px; padding: 6px 16px; border-width: 4px; max-width: 280px; }
+.tampon.attente {
+  filter: none; mix-blend-mode: normal; opacity: 1; transform: none; border: 2px dashed var(--encre);
+  color: var(--encre); background: #fff1b0; animation: respire 1.6s ease-in-out infinite;
+}
+@keyframes respire { 50% { background: #ffe25c; } }
+.tampon.frappe { animation: frappe 0.32s cubic-bezier(.2,.9,.3,1.25) both; }
+@keyframes frappe {
+  from { transform: rotate(var(--r)) scale(1.9); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: rotate(var(--r)) scale(1); opacity: 0.95; }
+}
+.etat { font-family: PlexMono, monospace; font-size: 12px; padding: 2px 8px; border: 1.5px solid var(--encre); text-transform: uppercase; letter-spacing: 0.06em; }
+.etat.running { background: var(--jeton); }
+.etat.end { background: var(--encre); color: var(--papier); }
+
+/* --------------------------------------------------------- le parapheur de l'agent */
+#agent { background: #2f4a3f; color: var(--papier); }
+#agent .zone { color: #c6d3c9; }
+#agent .zone::after { border-color: #5d7a6c; }
+#agent .vide { color: #c6d3c9; }
+.parapheur .vide { border: 1.5px dashed #5d7a6c; padding: 30px 16px; text-align: center; }
+
+.feuille {
+  position: relative; background: var(--papier); color: var(--encre); padding: 14px 16px 16px; margin: 0 0 18px;
+  border-top: 6px solid var(--chemise); box-shadow: 4px 4px 0 #1f3229;
+}
+#taches-citoyen .feuille { margin-top: 16px; border-top-color: var(--encre); box-shadow: 5px 5px 0 var(--kraft-fonce); }
+#taches-citoyen .a-faire { font-family: PlexMono, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--bloque); margin-top: 16px; }
+.feuille .entete { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--gris); }
+.feuille .nom { font-size: 20px; font-weight: 700; margin: 6px 0 2px; line-height: 1.2; }
+.feuille.nouvelle { animation: glisse 0.45s ease-out; }
+@keyframes glisse { from { transform: translateY(-22px); opacity: 0; } }
+.feuille.signee { animation: part 0.5s 0.55s ease-in forwards; }
+@keyframes part { to { transform: translateX(120%) rotate(4deg); opacity: 0; } }
+.feuille .coup {
+  position: absolute; right: 22px; bottom: 74px; font-size: 26px; padding: 8px 18px; border-width: 5px; max-width: none;
+  background: rgba(255, 253, 247, 0.4); --r: -9deg; animation: frappe 0.3s cubic-bezier(.2,.9,.3,1.25) both;
+}
+
+.erreur { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--bloque); color: #fff; padding: 10px 16px; font-weight: 600; z-index: 10; }

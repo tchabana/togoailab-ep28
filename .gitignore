@@ -1,0 +1,13 @@
+# notes personnelles de préparation : jamais publiées
+fiche-preparation.md
+texte-oral.md
+post-linkedin.md
+LISEZMOI.md
+/polices/
+
+# dépendances et données locales
+node_modules/
+demo/data/
+demo/processes/*.svg
+presentation/demo-secours-v1.mp4
+demo/processes/.history/

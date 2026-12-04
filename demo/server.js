@@ -1,0 +1,203 @@
+// Guichet BPMN : démo d'un processus administratif exécuté par bpmn-server.
+// Un seul processus (processes/ExtraitNaissance.bpmn), trois rôles à l'écran : citoyen, agent, suivi.
+// Données en SQLite (data/guichet.db), aucun serveur de base de données à installer.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import express from 'express';
+import {
+  BPMNServer, Configuration, Logger, ModelsDatastore, DefaultAppDelegate, SqliteDocumentStore,
+} from 'bpmn-server';
+
+const ICI = import.meta.dirname;
+const PORT = Number(process.env.PORT ?? 3000);
+const MODELE = 'ExtraitNaissance';
+// Pause dans chaque tâche automatique, pour que le public voie le jeton avancer.
+const PAUSE_MS = Number(process.env.PAUSE_MS ?? 1100);
+
+fs.mkdirSync(path.join(ICI, 'data'), { recursive: true });
+
+// --- Diffusion des événements vers les navigateurs (Server-Sent Events) ---------------------
+const abonnes = new Set();
+function diffuser(evenement) {
+  const ligne = `data: ${JSON.stringify(evenement)}\n\n`;
+  for (const res of abonnes) res.write(ligne);
+}
+
+// --- SMS simulés : affichés sur le téléphone du citoyen -------------------------------------
+const sms = [];
+function envoyerSms(dossier, telephone, texte) {
+  const message = { dossier, telephone, texte, date: new Date().toISOString() };
+  sms.unshift(message);
+  diffuser({ type: 'sms', ...message });
+}
+
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// --- Les services appelés par les tâches automatiques (camunda:delegateExpression) ----------
+class Services {
+  async calculerFrais(_entree, ctx) {
+    await pause(PAUSE_MS);
+    ctx.item.data.frais = 500; // montant fictif, en FCFA
+  }
+
+  async etablirExtrait(_entree, ctx) {
+    await pause(PAUSE_MS);
+    const annee = new Date().getFullYear();
+    ctx.item.data.numeroExtrait = `EXT-${annee}-${String(Math.floor(Math.random() * 90000) + 10000)}`;
+  }
+
+  async envoyerSmsDelivre(_entree, ctx) {
+    await pause(PAUSE_MS);
+    const d = ctx.item.data;
+    envoyerSms(d.dossier, d.telephone,
+      `Bonjour ${d.prenom}, votre extrait n° ${d.numeroExtrait} est prêt. Dossier ${d.dossier}.`);
+  }
+
+  async notifierRejet(_entree, ctx) {
+    await pause(PAUSE_MS);
+    const d = ctx.item.data;
+    envoyerSms(d.dossier, d.telephone,
+      `Bonjour ${d.prenom}, votre demande ${d.dossier} n'a pas été acceptée : ${d.motif || 'motif non précisé'}.`);
+  }
+
+  async annulerDemande(_entree, ctx) {
+    await pause(PAUSE_MS);
+    const d = ctx.item.data;
+    envoyerSms(d.dossier, d.telephone,
+      `Bonjour ${d.prenom}, la demande ${d.dossier} est annulée : frais non réglés dans le délai.`);
+  }
+}
+
+class Delegue extends DefaultAppDelegate {
+  services = new Services();
+  async getServicesProvider() { return this.services; }
+}
+
+const configuration = new Configuration({
+  definitionsPath: path.join(ICI, 'processes') + path.sep,
+  timers: { precision: 1000 },
+  logger: new Logger({ toConsole: false }),
+  documentStore: () => new SqliteDocumentStore(path.join(ICI, 'data', 'guichet.db')),
+  definitions: (server) => new ModelsDatastore(server),
+  appDelegate: (server) => new Delegue(server),
+});
+
+const server = await BPMNServer.create(configuration, new Logger({ toConsole: false }));
+await server.definitions.rebuild();
+
+// Chaque pas du moteur part vers les navigateurs : c'est ce qui fait avancer le jeton à l'écran.
+const SUIVIS = new Set(['start', 'wait', 'end', 'take', 'process.end', 'process.start']);
+server.listener.on('all', ({ event, context }) => {
+  if (!SUIVIS.has(event)) return;
+  const item = context.item;
+  diffuser({
+    type: 'moteur',
+    evenement: event,
+    instance: context.instance?.id,
+    dossier: context.instance?.data?.dossier,
+    element: item?.element?.id,
+    typeElement: item?.element?.type,
+    nom: item?.element?.name,
+    statut: item?.status,
+  });
+});
+
+// --- API HTTP ----------------------------------------------------------------------------
+const app = express();
+app.use(express.json({ limit: '5mb' }));
+app.use(express.static(path.join(ICI, 'public')));
+app.use('/vendor/bpmn-js', express.static(path.join(ICI, 'node_modules', 'bpmn-js', 'dist')));
+app.get('/vendor/camunda.json', (_req, res) =>
+  res.sendFile(path.join(ICI, 'node_modules', 'camunda-bpmn-moddle', 'resources', 'camunda.json')));
+
+app.get('/api/evenements', (req, res) => {
+  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+  res.flushHeaders();
+  res.write('retry: 1000\n\n');
+  abonnes.add(res);
+  req.on('close', () => abonnes.delete(res));
+});
+
+app.get('/api/modele', async (_req, res) => {
+  res.json({ nom: MODELE, xml: await server.definitions.getSource(MODELE) });
+});
+
+app.put('/api/modele', async (req, res) => {
+  const { xml, svg } = req.body;
+  await server.definitions.save(MODELE, xml, svg);
+  diffuser({ type: 'modele' });
+  res.json({ ok: true });
+});
+
+const resume = (i) => ({
+  id: i.id,
+  dossier: i.data?.dossier,
+  demandeur: [i.data?.prenom, i.data?.nom].filter(Boolean).join(' '),
+  statut: i.status,
+  debut: i.startedAt,
+  fin: i.endedAt,
+  enAttente: (i.items ?? []).filter((it) => it.status === 'wait').map((it) => it.name || it.elementId),
+});
+
+app.get('/api/dossiers', async (_req, res) => {
+  const liste = await server.dataStore.findInstances({ name: MODELE }, 'full');
+  liste.sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt));
+  res.json(liste.map(resume));
+});
+
+app.get('/api/dossiers/:id', async (req, res) => {
+  const i = await server.dataStore.findInstance({ id: req.params.id });
+  res.json({
+    ...resume(i),
+    donnees: i.data,
+    etapes: i.items.map((it) => ({
+      id: it.id, element: it.elementId, nom: it.name, type: it.type, statut: it.status,
+      assigne: it.assignee, debut: it.startedAt, fin: it.endedAt,
+    })),
+  });
+});
+
+let compteur = 0;
+app.post('/api/dossiers', async (req, res) => {
+  const existants = await server.dataStore.findInstances({ name: MODELE }, 'summary');
+  compteur = Math.max(compteur, existants.length) + 1;
+  const dossier = `D-${String(compteur).padStart(4, '0')}`;
+  const donnees = { ...req.body, dossier };
+  // On répond tout de suite ; le navigateur suit l'exécution par les événements.
+  res.json({ dossier });
+  try {
+    await server.engine.start(MODELE, donnees);
+  } catch (e) {
+    console.error(e);
+    diffuser({ type: 'erreur', message: String(e?.message ?? e) });
+  }
+});
+
+app.get('/api/taches', async (_req, res) => {
+  const items = await server.dataStore.findItems({ 'items.status': 'wait' });
+  res.json(items
+    .filter((it) => it.type === 'bpmn:UserTask')
+    .map((it) => ({
+      id: it.id, instance: it.instanceId, element: it.elementId, nom: it.name,
+      assigne: it.assignee ?? 'agent', dossier: it.data?.dossier,
+      demandeur: [it.data?.prenom, it.data?.nom].filter(Boolean).join(' '), debut: it.startedAt,
+    })));
+});
+
+app.post('/api/taches/:id', async (req, res) => {
+  res.json({ ok: true });
+  try {
+    await server.engine.invoke({ 'items.id': req.params.id }, req.body ?? {});
+  } catch (e) {
+    console.error(e);
+    diffuser({ type: 'erreur', message: String(e?.message ?? e) });
+  }
+});
+
+app.get('/api/sms', (_req, res) => res.json(sms));
+
+app.listen(PORT, () => {
+  console.log(`Guichet BPMN prêt : http://localhost:${PORT}`);
+  console.log(`Modéliser le processus : http://localhost:${PORT}/modeler.html`);
+});

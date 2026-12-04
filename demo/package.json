@@ -1,0 +1,36 @@
+{
+  "name": "guichet-bpmn",
+  "version": "1.0.0",
+  "description": "Démo : un processus administratif dessiné en BPMN 2.0 et exécuté par bpmn-server",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "reset": "node reinitialiser.js",
+    "demo": "node reinitialiser.js && node --disable-warning=ExperimentalWarning server.js",
+    "build": "esbuild src/modeleur.js --bundle --format=iife --global-name=Modeleur --minify --loader:.woff=file --loader:.woff2=file --loader:.eot=file --loader:.ttf=file --loader:.svg=file --outdir=public/modeleur"
+  },
+  "keywords": [
+    "bpmn",
+    "bpmn-server",
+    "bpmn-js",
+    "workflow",
+    "open-source"
+  ],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@bpmn-io/properties-panel": "^3.60.2",
+    "bpmn-js": "^18.33.1",
+    "bpmn-js-properties-panel": "^5.65.4",
+    "bpmn-server": "^3.6.1",
+    "camunda-bpmn-js-behaviors": "^1.18.0",
+    "camunda-bpmn-moddle": "^8.0.2",
+    "express": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

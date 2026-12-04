@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ce que le métier dessine, la machine l'exécute</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%226%22 fill=%22%23ffce00%22 stroke=%22%23101418%22 stroke-width=%222%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div id="scene">
+
+<!-- 1. Couverture ------------------------------------------------------------------------>
+<section class="diapo" id="couverture" data-titre="Couverture" data-section="0">
+  <div class="bloc mono" style="left:120px;top:96px;font-size:24px;color:var(--gris)">Tech | Data | Intelligence Artificielle · Épisode 28 · Open Source</div>
+  <h1 class="bloc" style="left:120px;top:190px;margin:0;font-size:112px;line-height:1.02;font-weight:700;letter-spacing:-0.025em;width:1700px">
+    Ce que le métier dessine,<br>la machine l'exécute.</h1>
+  <svg class="dessin" data-construire="couverture"></svg>
+  <div class="bloc" style="left:120px;top:842px">
+    <div style="font-size:40px;font-weight:700">Abdoul Hafizh TCHABANA</div>
+    <div style="font-size:28px;color:var(--gris);margin-top:6px">Lead dev fullstack, Agence Togo Digital (ATD)</div>
+  </div>
+  <div class="bloc mono" style="right:120px;top:890px;font-size:24px;color:var(--gris);text-align:right">Togo AI Lab<br>vendredi 4 décembre 2026</div>
+  <aside class="notes">
+    <li>Se présenter en une phrase, remercier Togo AI Lab et la modératrice.</li>
+    <li>Annoncer le fil : « Je vais vous montrer comment on décrit une démarche administrative avec un dessin, et comment des logiciels libres font tourner ce dessin. Et vous le verrez marcher en direct. »</li>
+  </aside>
+</section>
+
+<!-- 2. Qui parle ------------------------------------------------------------------------->
+<section class="diapo" data-titre="D'où je parle" data-section="0">
+  <h2 class="titre">Je construis le socle des démarches en ligne</h2>
+  <div class="bloc texte" style="left:120px;top:330px;width:1000px">
+    <p style="margin:0 0 30px">Lead dev fullstack à l'Agence Togo Digital.</p>
+    <p style="margin:0 0 30px">Je développe <strong>GNDAD</strong>, l'écosystème qui porte des démarches de l'administration en ligne, et je dirige l'équipe qui le construit.</p>
+    <p style="margin:0;color:var(--gris)" data-etape="1">Nos intégrateurs, que nous formons et accompagnons, y décrivent chaque démarche : formulaire, paiement, validation, notification. Autrement dit : <span class="souligne" style="color:var(--encre)">un processus</span>.</p>
+  </div>
+  <svg class="dessin" data-construire="quotidien"></svg>
+  <aside class="notes">
+    <li>Rester bref : 30 secondes. Le sujet, ce n'est pas moi, c'est la méthode.</li>
+    <li>Mon rôle : le socle technique (moteur, services, intégrations) et l'équipe de développement.</li>
+    <li data-etape="1">Les intégrateurs configurent les démarches sur ce socle ; nous les formons et les assistons. Tous parlent le même langage : le processus.</li>
+    <li data-etape="1">Transition : « Et un processus, vous en vivez un chaque fois que vous allez chercher un papier. »</li>
+  </aside>
+</section>
+
+<!-- 3. Un papier, plusieurs guichets ----------------------------------------------------->
+<section class="diapo" data-titre="Un papier, plusieurs guichets" data-section="0">
+  <h2 class="titre">Un papier, plusieurs guichets</h2>
+  <svg class="dessin" data-construire="guichets"></svg>
+  <div class="bloc" data-etape="1" style="left:120px;top:800px;width:1680px">
+    <div style="font-size:64px;font-weight:700">« Où en est mon dossier ? »</div>
+    <div class="petit" style="margin-top:10px;font-size:30px">Une question simple. Souvent, personne ne peut y répondre d'un coup d'œil.</div>
+  </div>
+  <aside class="notes">
+    <li>Le message : vu du citoyen, une démarche passe par plusieurs mains, et personne ne voit le parcours en entier.</li>
+    <li>Pendant que le dossier jaune avance : « Prenons un extrait d'acte de naissance. Accueil, caisse, service, signature, retrait. Chaque guichet connaît son étape ; aucun ne voit l'ensemble. »</li>
+    <li>Au retour en rouge : « Une pièce manque, on s'en aperçoit au service : retour au début. »</li>
+    <li data-etape="1">« Qui a déjà posé cette question ? » Laisser un temps. Puis : « Gardez-la en tête : dans la démo, l'écran y répond. » (la fiche de suivi et ses tampons datés)</li>
+  </aside>
+</section>
+
+<!-- 4. Le processus existe ------------------------------------------------------------------>
+<section class="diapo" data-titre="Le processus n'est écrit nulle part" data-section="0">
+  <h2 class="titre">Le processus existe. Il n'est écrit nulle part.</h2>
+  <svg class="dessin" data-construire="nullepart"></svg>
+  <aside class="notes">
+    <li>Toute démarche suit déjà un processus. Le problème, c'est où il vit.</li>
+    <li data-etape="1">Dans la tête des agents : il part quand ils partent. Dans un document Word : il n'est plus à jour. Dans le code : le métier ne peut pas le lire, le développeur l'interprète.</li>
+    <li data-etape="1">« Il nous faut un endroit unique, que tout le monde sait lire. »</li>
+  </aside>
+</section>
+
+<!-- 5. BPMN 2.0 ---------------------------------------------------------------------------->
+<section class="diapo" data-titre="BPMN 2.0" data-section="1">
+  <div class="bloc mono" style="left:120px;top:170px;font-size:210px;font-weight:600;letter-spacing:-0.04em;line-height:1">BPMN 2.0</div>
+  <div class="bloc" style="left:128px;top:400px;font-size:40px;color:var(--gris)">Business Process Model and Notation</div>
+  <div class="bloc texte" style="left:128px;top:500px;width:820px">
+    <p style="margin:0 0 18px">Une norme de l'OMG, version 2.0 publiée en 2011.</p>
+    <p style="margin:0">Devenue norme internationale : ISO/IEC 19510:2013.</p>
+  </div>
+  <svg class="dessin" data-construire="deuxlecteurs"></svg>
+  <div class="bloc" data-etape="1" style="left:120px;top:800px;font-size:54px;font-weight:600;width:1700px">Un même schéma, deux lecteurs : <span class="souligne">le métier le lit, la machine l'exécute.</span></div>
+  <aside class="notes">
+    <li>BPMN : une façon standard de dessiner un processus. Standard veut dire : même symboles partout, dans tous les outils.</li>
+    <li>Ce n'est pas une mode : la version 2.0 date de 2011, c'est une norme ISO depuis 2013.</li>
+    <li data-etape="1">La vraie nouveauté de la version 2.0 : le dessin n'est plus seulement une illustration. Le fichier contient tout ce qu'il faut pour qu'un moteur l'exécute.</li>
+  </aside>
+</section>
+
+<!-- 6. Trois symboles ------------------------------------------------------------------------->
+<section class="diapo" data-titre="Trois symboles pour commencer" data-section="1">
+  <h2 class="titre">Trois symboles suffisent pour commencer</h2>
+  <svg class="dessin" data-construire="symboles"></svg>
+  <aside class="notes">
+    <li>Le cercle : un événement, quelque chose arrive (une demande est déposée, un délai expire).</li>
+    <li>Le rectangle : une activité, quelqu'un ou quelque chose travaille.</li>
+    <li>Le losange : une passerelle, on choisit un chemin.</li>
+    <li data-etape="1">Et la flèche donne l'ordre. Avec ces quatre éléments, vous lisez déjà l'essentiel des schémas que vous croiserez.</li>
+  </aside>
+</section>
+
+<!-- 7. Une démarche se lit comme une phrase ----------------------------------------------------->
+<section class="diapo" data-titre="Une démarche se lit comme une phrase" data-section="1">
+  <h2 class="titre">Une démarche se lit comme une phrase</h2>
+  <p class="sous-titre">Demande d'extrait d'acte de naissance</p>
+  <svg class="dessin" data-construire="phrase"></svg>
+  <aside class="notes">
+    <li>Lire à voix haute, de gauche à droite : « Une demande est déposée, on calcule les frais, le citoyen paie, l'agent instruit. »</li>
+    <li data-etape="1">« La demande est-elle conforme ? Si oui, on établit l'extrait et on prévient le citoyen par SMS. »</li>
+    <li data-etape="2">« Sinon, on notifie le rejet. » Faire remarquer : aucun mot technique, un chef de service peut valider ce dessin.</li>
+    <li data-etape="2">Petits pictogrammes : le bonhomme = une personne fait la tâche ; l'engrenage = la machine la fait seule.</li>
+  </aside>
+</section>
+
+<!-- 8. Le jeton --------------------------------------------------------------------------------->
+<section class="diapo" data-titre="Le jeton" data-section="1">
+  <h2 class="titre">Pour la machine, un dossier est un jeton qui avance</h2>
+  <svg class="dessin" data-construire="jeton"></svg>
+  <aside class="notes">
+    <li>Le moteur pose un jeton sur le départ : c'est le dossier d'Ama.</li>
+    <li data-etape="1">L'engrenage : la machine calcule les frais toute seule. Puis le bonhomme : le jeton s'arrête et attend le citoyen. Le moteur ne fait rien d'autre, il attend, même des jours.</li>
+    <li data-etape="2">Puis il attend l'agent. Chaque attente est visible : c'est la réponse à « où en est mon dossier ? »</li>
+    <li data-etape="3">À la passerelle, le moteur évalue une condition écrite dans le schéma, sur les données du dossier.</li>
+    <li data-etape="4">Chaque pas est daté et enregistré : on sait qui a fait quoi, et quand.</li>
+  </aside>
+</section>
+
+<!-- 9. Le temps, les acteurs, les erreurs ----------------------------------------------------------->
+<section class="diapo" data-titre="Le temps, les acteurs, les erreurs" data-longue data-section="1">
+  <h2 class="titre">Le schéma dit aussi le temps, les acteurs et les erreurs</h2>
+  <svg class="dessin" data-construire="plus"></svg>
+  <aside class="notes">
+    <li>Le temps : un minuteur posé sur la tâche « Payer ». Sans paiement dans le délai, le dossier part vers l'annulation. Pas une ligne de code de planification.</li>
+    <li data-etape="1">Les acteurs : les couloirs. Chacun voit sa part du travail ; on voit aussi les passages de relais, là où les dossiers se perdent.</li>
+    <li data-etape="2">Les erreurs : un service externe ne répond pas ? Le schéma dit quoi faire, au lieu de laisser le dossier bloqué.</li>
+  </aside>
+</section>
+
+<!-- 10. Les briques existent déjà --------------------------------------------------------------------->
+<section class="diapo" data-titre="Les briques existent déjà" data-section="2">
+  <div class="bloc" style="left:120px;top:250px;width:1640px;font-size:76px;line-height:1.15;font-weight:600;letter-spacing:-0.015em">
+    « Dans un projet, la plupart des briques existent déjà. Savoir <span class="souligne">les choisir et les assembler</span>, c'est une vraie compétence. »</div>
+  <div class="bloc petit" style="left:120px;top:690px;font-size:28px">Togo AI Lab, annonce de l'épisode 28</div>
+  <svg class="dessin" data-construire="briques-intro"></svg>
+  <aside class="notes">
+    <li>Reprendre la phrase de l'annonce : c'est exactement ce qu'on fait avec BPMN.</li>
+    <li>Personne n'écrit son moteur BPMN, son éditeur de schémas, son serveur d'identité. Ils existent, ils sont libres, testés par des milliers d'équipes.</li>
+  </aside>
+</section>
+
+<!-- 11. Assemblage ------------------------------------------------------------------------------------>
+<section class="diapo" data-titre="Assembler des briques libres" data-section="2">
+  <h2 class="titre">Chaque partie du schéma a sa brique libre</h2>
+  <svg class="dessin" data-construire="assemblage"></svg>
+  <div class="bloc" data-etape="6" style="left:120px;top:912px;font-size:40px;font-weight:600">Notre travail : choisir, assembler, faire tenir ensemble.</div>
+  <aside class="notes">
+    <li>On part du schéma, et on se demande : qui le dessine ? bpmn-js, l'éditeur de bpmn.io, dans le navigateur.</li>
+    <li data-etape="1">Qui fait avancer le jeton ? Un moteur : ici bpmn-server, en Node.js, sous licence MIT. Côté Java : Camunda 7 et son successeur libre Operaton, ou Flowable.</li>
+    <li data-etape="2">Les formulaires des tâches humaines : Form.io.</li>
+    <li data-etape="3">Qui a le droit de faire quoi : Keycloak, pour l'identité.</li>
+    <li data-etape="4">Les échanges entre services : des files de messages, RabbitMQ ou Kafka.</li>
+    <li data-etape="5">La mémoire des dossiers : une base de données, MongoDB ou PostgreSQL.</li>
+    <li data-etape="6">Le vrai métier du développeur ici : choisir, assembler, faire tenir. Pas tout réécrire.</li>
+  </aside>
+</section>
+
+<!-- 12. Ce que ça change -------------------------------------------------------------------------------->
+<section class="diapo" data-titre="Ce que ça change" data-longue data-section="2">
+  <h2 class="titre">Ce que ça change au quotidien</h2>
+  <svg class="dessin" data-construire="change"></svg>
+  <div class="bloc" style="left:1020px;top:300px;width:780px">
+    <div data-etape="1" style="margin-bottom:46px"><div class="num">01</div><div style="font-size:40px;font-weight:600">Changer un circuit sans réécrire le code</div><div class="petit">On modifie le schéma, on redéploie, les nouveaux dossiers suivent.</div></div>
+    <div data-etape="2" style="margin-bottom:46px"><div class="num">02</div><div style="font-size:40px;font-weight:600">Une documentation qui ne vieillit pas</div><div class="petit">Le schéma qu'on lit est celui qui tourne.</div></div>
+    <div data-etape="3"><div class="num">03</div><div style="font-size:40px;font-weight:600">Un seul moteur pour beaucoup de démarches</div><div class="petit">Une nouvelle démarche, c'est d'abord un nouveau schéma.</div></div>
+  </div>
+  <aside class="notes">
+    <li>Retour à la question du début : « Où en est mon dossier ? » Maintenant la réponse est la position du jeton, avec l'heure.</li>
+    <li data-etape="1">Ajouter une étape de validation : on la dessine. Vous allez le voir dans la démo.</li>
+    <li data-etape="2">Le métier et les développeurs regardent le même document, et ce document est vrai puisqu'il s'exécute.</li>
+    <li data-etape="3">Le moteur ne connaît pas l'état civil ni les impôts : il exécute des schémas. On mutualise.</li>
+  </aside>
+</section>
+
+<!-- 13. Démo ---------------------------------------------------------------------------------------------->
+<section class="diapo" id="demo" data-titre="Démo" data-section="3">
+  <div class="bloc mono" style="left:120px;top:96px;font-size:26px;color:var(--gris)">Démo en direct</div>
+  <h2 class="bloc" style="left:120px;top:150px;margin:0;font-size:96px;line-height:1.05;font-weight:700;letter-spacing:-0.02em;width:1700px">Un extrait d'acte de naissance, du dépôt au SMS</h2>
+  <svg class="dessin" data-construire="demo"></svg>
+  <div class="bloc mono" style="left:120px;top:930px;font-size:22px;color:var(--pale)">bpmn-js · bpmn-server · Node.js · SQLite : tout est libre, tout tourne sur ce portable</div>
+  <aside class="notes">
+    <li>Touche D : ouvre la démo (http://localhost:3000). Touche V : vidéo de secours si la démo ne répond pas.</li>
+    <li>1. Déposer la demande d'Ama. Montrer le jeton qui passe « Calculer les frais » tout seul et s'arrête sur « Payer ».</li>
+    <li>2. Payer côté citoyen, instruire côté agent (conforme). Le SMS arrive sur le téléphone. Montrer la fiche de suivi : un tampon daté par étape.</li>
+    <li>3. Ouvrir « Modifier le processus ». Cliquer la flèche « oui » : le panneau montre la condition. « Ce n'est pas un dessin : c'est cette règle que le moteur évalue. »</li>
+    <li>4. Glisser une tâche sur la flèche entre « Établir l'extrait » et « Prévenir le citoyen ». La nommer « Signer l'extrait ». Clé à molette : tâche utilisateur. Enregistrer et déployer.</li>
+    <li>5. Nouveau dossier (Kodjo) : il s'arrête sur « Signer l'extrait », la tâche apparaît chez l'agent. « Je n'ai pas écrit une ligne de code. »</li>
+  </aside>
+</section>
+
+<!-- 14. Leçons de terrain ----------------------------------------------------------------------------------->
+<section class="diapo" data-titre="Ce que la production nous a appris" data-section="4">
+  <h2 class="titre">Ce que la production nous a appris</h2>
+  <div class="bloc" style="left:120px;top:290px;width:1680px">
+    <div style="display:grid;grid-template-columns:90px 1fr;gap:24px;align-items:start;margin-bottom:64px">
+      <div class="num" style="font-size:34px">01</div>
+      <div><div style="font-size:44px;font-weight:600">Structurel : prévoir tous les chemins</div><div class="petit" style="margin-top:8px;max-width:1300px">Le chemin où tout va bien se dessine tout seul. Ce sont les autres qui bloquent les dossiers : pièce manquante, paiement échoué, délai dépassé. Chacun doit avoir sa sortie dans le schéma.</div></div>
+    </div>
+    <div data-etape="1" style="display:grid;grid-template-columns:90px 1fr;gap:24px;align-items:start;margin-bottom:64px">
+      <div class="num" style="font-size:34px">02</div>
+      <div><div style="font-size:44px;font-weight:600">Organisationnel : un schéma, des responsables</div><div class="petit" style="margin-top:8px;max-width:1300px">Le métier valide le processus, les intégrateurs le configurent, les développeurs fournissent les services. Sans rôles clairs ni formation, chacun corrige de son côté et le schéma ne dit plus la vérité.</div></div>
+    </div>
+    <div data-etape="2" style="display:grid;grid-template-columns:90px 1fr;gap:24px;align-items:start;margin-bottom:64px">
+      <div class="num" style="font-size:34px">03</div>
+      <div><div style="font-size:44px;font-weight:600">Technique : tester chaque chemin avant la mise en ligne</div><div class="petit" style="margin-top:8px;max-width:1300px">Une condition mal écrite peut ouvrir deux chemins à la fois et bloquer le dossier. Un dossier trop chargé finit par ne plus s'enregistrer. On teste chaque chemin, on garde des références plutôt que des fichiers.</div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <li>Trois familles de problèmes rencontrés en production, une phrase chacune, sans détail interne.</li>
+    <li>Structurel : on dessine d'abord le cas idéal. En production, ce sont les cas oubliés (paiement qui échoue, citoyen qui ne revient pas) qui laissent des dossiers sans issue.</li>
+    <li data-etape="1">Organisationnel : le schéma est partagé entre métier, intégrateurs et développeurs. Il faut savoir qui valide et qui modifie, et former les intégrateurs, sinon le schéma et la réalité divergent.</li>
+    <li data-etape="2">Technique : exemple vécu, une condition qui se croyait exclusive a laissé passer un dossier dans deux directions. On teste chaque chemin du schéma comme on teste du code.</li>
+  </aside>
+</section>
+
+<!-- 15. Choisir une brique ------------------------------------------------------------------------------------>
+<section class="diapo" data-titre="Choisir une brique open source" data-section="4">
+  <h2 class="titre">Avant d'adopter une brique libre, quatre questions</h2>
+  <div class="bloc" style="left:120px;top:290px;width:1000px">
+    <div data-etape="0" style="margin-bottom:40px"><div style="font-size:42px;font-weight:600">Que permet sa licence ?</div><div class="petit">MIT, Apache, AGPL n'imposent pas la même chose. Exemple : bpmn-js demande de laisser son logo bpmn.io visible.</div></div>
+    <div data-etape="1" style="margin-bottom:40px"><div style="font-size:42px;font-weight:600">Est-elle vivante ?</div><div class="petit">Dernières versions, problèmes traités, nombre de mainteneurs.</div></div>
+    <div data-etape="2" style="margin-bottom:40px"><div style="font-size:42px;font-weight:600">Sa documentation tient-elle la route ?</div><div class="petit">Si vous ne comprenez pas la doc aujourd'hui, l'équipe suivante non plus.</div></div>
+  </div>
+  <div class="bloc" data-etape="3" style="left:1180px;top:290px;width:620px;border:3px solid var(--encre);padding:34px 38px;background:var(--papier)">
+    <div style="font-size:48px;font-weight:700;line-height:1.1">Peut-on en sortir ?</div>
+    <div class="texte" style="font-size:30px;margin-top:16px">Un schéma BPMN est un fichier standard : il se relit dans un autre outil. Les extensions propres à un moteur, elles, ne suivent pas.</div>
+    <div class="texte" style="font-size:30px;margin-top:22px;color:var(--bloque);font-weight:600">Modifier une copie de la brique ? Chaque changement devient votre maintenance. Proposez-le plutôt au projet d'origine.</div>
+  </div>
+  <aside class="notes">
+    <li>Licence : lire avant d'installer. Exemple concret : la licence de bpmn-js impose de garder le logo bpmn.io visible ; vous l'avez vu en bas du schéma dans la démo.</li>
+    <li data-etape="1">Vitalité : un projet sans version depuis deux ans, c'est un risque pour un service public qui doit durer.</li>
+    <li data-etape="2">Documentation : c'est elle qui permet de recruter et de passer la main.</li>
+    <li data-etape="3">La question la plus importante : la sortie. Et le coût d'une copie modifiée (un fork) : on l'a vécu, chaque mise à jour du projet d'origine devient un chantier. Contribuer en amont, c'est aussi se faciliter la vie.</li>
+  </aside>
+</section>
+
+<!-- 16. Et l'IA ------------------------------------------------------------------------------------------------>
+<section class="diapo" data-titre="Et l'IA ?" data-section="5">
+  <h2 class="titre">Et l'IA dans tout ça ? Une tâche du processus.</h2>
+  <svg class="dessin" data-construire="ia"></svg>
+  <aside class="notes">
+    <li>Pont avec les autres intervenants. L'IA n'est pas en dehors du processus : c'est une tâche, comme les autres.</li>
+    <li>Exemple : pré-vérifier une pièce jointe (est-ce bien un acte ? est-il lisible ?).</li>
+    <li data-etape="1">L'humain garde la décision : juste après, une tâche de validation par l'agent.</li>
+    <li data-etape="2">Et le processus garde la trace de ce que l'IA a proposé et de qui a validé. C'est ce qui rend l'IA acceptable dans une administration.</li>
+    <li data-etape="3">Autre usage : l'IA propose un premier schéma à partir d'une description en français ; le métier le corrige. Le standard BPMN rend ce brouillon vérifiable.</li>
+  </aside>
+</section>
+
+<!-- 17. Commencer ------------------------------------------------------------------------------------------------>
+<section class="diapo" data-titre="Par où commencer" data-section="5">
+  <h2 class="titre">Par où commencer, dès ce soir</h2>
+  <div class="bloc" style="left:120px;top:300px;width:1680px">
+    <div style="display:grid;grid-template-columns:120px 1fr;gap:10px 30px;align-items:baseline">
+      <div class="num" style="font-size:40px">01</div>
+      <div><div style="font-size:46px;font-weight:600">Dessinez une démarche que vous connaissez</div><div class="petit"><span class="mono" style="color:var(--encre)">demo.bpmn.io</span> : dans le navigateur, rien à installer.</div></div>
+      <div class="num" style="font-size:40px;margin-top:40px" data-etape="1">02</div>
+      <div data-etape="1" style="margin-top:40px"><div style="font-size:46px;font-weight:600">Faites-la tourner</div><div class="petit">Le guichet de la démo est en ligne, sous licence MIT :</div>
+        <div class="code-ligne" style="margin-top:12px;font-size:28px">npm install &amp;&amp; npm start</div></div>
+      <div class="num" style="font-size:40px;margin-top:40px" data-etape="2">03</div>
+      <div data-etape="2" style="margin-top:40px"><div style="font-size:46px;font-weight:600">Contribuez</div><div class="petit">Une doc à traduire en français, un exemple, un problème bien décrit : chaque projet libre en a besoin.</div></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <li>Exercice concret : dessiner sa propre démarche (inscription à l'université, permis de conduire) sur demo.bpmn.io.</li>
+    <li data-etape="1">Puis récupérer le dépôt de la démo : le QR code arrive juste après.</li>
+    <li data-etape="2">Contribuer ne veut pas dire écrire du code complexe. Commencer par la documentation, c'est utile et c'est comme ça qu'on apprend un projet.</li>
+  </aside>
+</section>
+
+<!-- 18. Fin --------------------------------------------------------------------------------------------------------->
+<section class="diapo" id="fin" data-titre="Fin et questions" data-section="5">
+  <h1 class="bloc" style="left:120px;top:190px;margin:0;font-size:112px;line-height:1.02;font-weight:700;letter-spacing:-0.025em;width:1750px">
+    Ce que le métier dessine,<br>la machine l'exécute.</h1>
+  <svg class="dessin" data-construire="fin"></svg>
+  <div class="bloc" style="left:120px;top:720px">
+    <div style="font-size:52px;font-weight:600">Vos questions</div>
+    <div style="font-size:30px;color:var(--gris);margin-top:12px">Abdoul Hafizh TCHABANA · Agence Togo Digital</div>
+  </div>
+  <div class="bloc" id="qr" style="left:1440px;top:560px;width:340px;text-align:center"></div>
+  <aside class="notes">
+    <li>Répéter la phrase. Montrer le QR code : le code de la démo, à lancer chez soi.</li>
+    <li>Questions probables : Camunda ou bpmn-server ? Combien de temps pour apprendre BPMN ? Et la sécurité des données ? BPMN pour une petite structure ? Voir la fiche de préparation.</li>
+  </aside>
+</section>
+
+<video id="video-secours" src="demo-secours.mp4" preload="auto" controls playsinline></video>
+<div id="frise"></div>
+</div>
+
+<div id="vue-presentateur">
+  <div id="vp-notes"></div>
+  <div id="vp-cote">
+    <div id="vp-horloge">00:00</div>
+    <div id="vp-ecoule"></div>
+    <button id="vp-demarrer">Démarrer le chrono</button>
+    <button id="vp-suiv">Suivant →</button>
+    <button id="vp-prec">← Précédent</button>
+    <div id="vp-suivante"></div>
+  </div>
+</div>
+<div id="aide">→ espace : suivant     ← : précédent
+F : plein écran        P : vue présentateur
+D : ouvrir la démo     V : vidéo de secours
+Début / Fin            H : cette aide</div>
+
+<script src="qr.js" onerror="window.QR=null"></script>
+<script src="deck.js"></script>
+</body>
+</html>

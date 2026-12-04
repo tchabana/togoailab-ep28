@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Modifier le processus : extrait d'acte de naissance</title>
+  <link rel="stylesheet" href="/modeleur/modeleur.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%226%22 fill=%22%23ffce00%22 stroke=%22%23101418%22 stroke-width=%222%22/%3E%3C/svg%3E">
+</head>
+<body class="modeler">
+  <header>
+    <h1>Modifier le processus</h1>
+    <span class="indice" id="indice">Glissez une tâche sur une flèche pour l'insérer. Clé à molette : changer son type. Cliquez un élément : ses réglages s'affichent à droite.</span>
+    <button class="bouton" id="enregistrer" style="width:auto;margin:0;padding:8px 18px">Enregistrer et déployer</button>
+    <a href="/" target="guichet">Retour au guichet</a>
+  </header>
+  <div id="espace">
+    <div id="modeleur"></div>
+    <aside id="proprietes"></aside>
+  </div>
+
+  <script src="/modeleur/modeleur.js"></script>
+  <script type="module">
+    const modeleur = Modeleur.creerModeleur('#modeleur', '#proprietes');
+    window.modeleur = modeleur;
+    const { xml } = await (await fetch('/api/modele')).json();
+    await modeleur.importXML(xml);
+    modeleur.get('canvas').zoom('fit-viewport', 'auto');
+
+    const indice = document.querySelector('#indice');
+    document.querySelector('#enregistrer').addEventListener('click', async () => {
+      const { xml } = await modeleur.saveXML({ format: true });
+      const { svg } = await modeleur.saveSVG();
+      const r = await fetch('/api/modele', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ xml, svg }),
+      });
+      indice.className = r.ok ? 'indice enregistre' : 'indice';
+      indice.textContent = r.ok
+        ? `Déployé à ${new Date().toLocaleTimeString('fr-FR')} : les nouveaux dossiers suivent ce schéma.`
+        : 'Échec de l\'enregistrement.';
+    });
+  </script>
+</body>
+</html>
