@@ -7,14 +7,21 @@ import path from 'node:path';
 import express from 'express';
 import {
   BPMNServer, Configuration, Logger, ModelsDatastore, DefaultAppDelegate, SqliteDocumentStore,
+  SandboxScriptHandler,
 } from 'bpmn-server';
+import crypto from 'node:crypto';
 
 const ICI = import.meta.dirname;
 const PORT = Number(process.env.PORT ?? 3000);
 // par défaut, la démo n'écoute que sur ce poste ; HOST=0.0.0.0 pour l'exposer sur le réseau
 const HOST = process.env.HOST ?? '127.0.0.1';
-// si JETON_EDITION est défini, seul celui qui le connaît peut redéployer le schéma
-const JETON_EDITION = process.env.JETON_EDITION;
+const LOCAL = ['127.0.0.1', 'localhost', '::1'].includes(HOST);
+// Sur ce poste, l'éditeur enregistre sans jeton. Exposée, la démo exige un jeton d'édition : celui de
+// JETON_EDITION, ou un jeton tiré au hasard au démarrage. Sans lui, personne ne redéploie le schéma.
+const JETON_EDITION = process.env.JETON_EDITION || (LOCAL ? '' : crypto.randomBytes(18).toString('base64url'));
+// Noms d'hôte acceptés : ce poste, plus ceux de HOTES_PUBLICS (ex. demo.exemple.org) quand elle est exposée.
+const HOTES = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`, `[::1]:${PORT}`,
+  ...(process.env.HOTES_PUBLICS ?? '').split(',').map((h) => h.trim()).filter(Boolean)]);
 const MODELE = 'ExtraitNaissance';
 // Pause dans chaque tâche automatique, pour que le public voie le jeton avancer.
 const PAUSE_MS = Number(process.env.PAUSE_MS ?? 1100);
@@ -85,6 +92,9 @@ const configuration = new Configuration({
   documentStore: () => new SqliteDocumentStore(path.join(ICI, 'data', 'guichet.db')),
   definitions: (server) => new ModelsDatastore(server),
   appDelegate: (server) => new Delegue(server),
+  // conditions et scripts du schéma s'exécutent dans un bac à sable (QuickJS), jamais dans Node.js :
+  // un schéma déployé depuis l'éditeur ne peut ni lire les fichiers ni appeler le réseau
+  scriptHandler: () => new SandboxScriptHandler(),
 });
 
 const server = await BPMNServer.create(configuration, new Logger({ toConsole: false }));
@@ -109,6 +119,9 @@ server.listener.on('all', ({ event, context }) => {
 
 // --- API HTTP ----------------------------------------------------------------------------
 const app = express();
+// refuse les noms d'hôte inconnus : protège contre le « DNS rebinding » quand la démo tourne sur ce poste
+app.use((req, res, next) => (HOTES.has(req.get('host') ?? '') || !LOCAL && !process.env.HOTES_PUBLICS
+  ? next() : res.status(421).send('Hôte non reconnu')));
 app.use(express.json({ limit: '5mb' }));
 app.use(express.static(path.join(ICI, 'public')));
 app.use('/vendor/bpmn-js', express.static(path.join(ICI, 'node_modules', 'bpmn-js', 'dist')));
@@ -129,10 +142,11 @@ app.get('/api/modele', async (_req, res) => {
 
 app.put('/api/modele', async (req, res) => {
   const origine = req.get('origin');
-  if (origine && origine.replace(/^https?:\/\//, '') !== req.get('host')) return res.status(403).json({ erreur: 'origine refusée' });
+  if (origine && !HOTES.has(origine.replace(/^https?:\/\//, ''))) return res.status(403).json({ erreur: 'origine refusée' });
   if (JETON_EDITION && req.get('x-jeton-edition') !== JETON_EDITION) return res.status(403).json({ erreur: 'jeton d\'édition requis' });
   const { xml, svg } = req.body;
-  if (typeof xml !== 'string' || /<(\w+:)?scriptTask\b/.test(xml)) return res.status(400).json({ erreur: 'schéma refusé' });
+  // la démo n'a besoin d'aucun script : on refuse tout schéma qui en contient, quel que soit le préfixe
+  if (typeof xml !== 'string' || /scriptTask|scriptFormat|:script\b|<script\b/i.test(xml)) return res.status(400).json({ erreur: 'schéma refusé' });
   await server.definitions.save(MODELE, xml, svg);
   diffuser({ type: 'modele' });
   res.json({ ok: true });
@@ -206,6 +220,7 @@ app.post('/api/taches/:id', async (req, res) => {
 app.get('/api/sms', (_req, res) => res.json(sms));
 
 app.listen(PORT, HOST, () => {
-  console.log(`Guichet BPMN prêt : http://localhost:${PORT}${HOST === '127.0.0.1' ? '' : ` (écoute sur ${HOST})`}`);
+  console.log(`Guichet BPMN prêt : http://localhost:${PORT}${LOCAL ? '' : ` (écoute sur ${HOST})`}`);
+  if (JETON_EDITION) console.log(`Éditeur avec droit de déploiement : /modeler.html?jeton=${JETON_EDITION}`);
   console.log(`Modéliser le processus : http://localhost:${PORT}/modeler.html`);
 });

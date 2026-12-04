@@ -22,17 +22,20 @@ npm start          # http://localhost:3000
 
 ### Mettre la démo en ligne
 
-Par défaut, le serveur n'écoute que sur ce poste (127.0.0.1). Pour l'exposer :
+Par défaut, le serveur n'écoute que sur ce poste (127.0.0.1) et refuse les noms d'hôte inconnus. Pour
+l'exposer, derrière un proxy HTTPS par exemple :
 
 ```bash
-HOST=0.0.0.0 JETON_EDITION=un-secret-long npm start
+HOST=0.0.0.0 HOTES_PUBLICS=demo.exemple.org JETON_EDITION=un-secret-long npm start
 ```
 
-- `JETON_EDITION` protège le redéploiement du schéma : l'éditeur ne peut enregistrer que s'il est ouvert
-  avec `/modeler.html?jeton=un-secret-long`. Sans ce jeton, tout visiteur pourrait changer le processus
-  de tout le monde.
-- Les schémas contenant une tâche de script sont refusés, et les conditions s'exécutent dans le bac à
-  sable du moteur.
+- Exposée, la démo exige un jeton pour redéployer le schéma : celui de `JETON_EDITION`, ou un jeton
+  tiré au hasard et affiché au démarrage. L'éditeur ne peut enregistrer que s'il est ouvert avec
+  `/modeler.html?jeton=…` ; les visiteurs peuvent dessiner, pas déployer.
+- `HOTES_PUBLICS` liste les noms d'hôte acceptés (séparés par des virgules) ; l'éditeur n'enregistre
+  que depuis l'un d'eux.
+- Les conditions et scripts des schémas s'exécutent dans le bac à sable du moteur (QuickJS), sans accès
+  à Node.js, aux fichiers ni au réseau. Les schémas contenant une tâche de script sont refusés.
 - Tous les visiteurs partagent les mêmes dossiers : la démo n'a pas de comptes.
 
 ## Ce que vous voyez
