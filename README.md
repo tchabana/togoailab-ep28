@@ -3,6 +3,8 @@
 Présentation et démo de l'épisode 28 de *Tech | Data | Intelligence Artificielle* (Togo AI Lab,
 4 décembre 2026), rubrique Open Source.
 
+**Le replay** : [l'intervention sur YouTube, à partir de 39:34](https://www.youtube.com/live/bUrbjmWhjhw?t=2374).
+
 | Dossier | Contenu |
 |---|---|
 | [`demo/`](demo/) | Le guichet BPMN : un processus dessiné avec bpmn-js et exécuté par bpmn-server. Voir son [README](demo/README.md). |
@@ -13,11 +15,11 @@ Présentation et démo de l'épisode 28 de *Tech | Data | Intelligence Artificie
 **Sans rien installer, avec votre propre copie** (compte GitHub requis, gratuit dans la limite du quota
 mensuel de Codespaces) :
 
-[![Ouvrir dans GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/COMPTE/DEPOT)
+[![Ouvrir dans GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/tchabana/togoailab-ep28)
 
 La démo démarre seule et s'ouvre dans un onglet. Vous pouvez y modifier le processus et le déployer.
 
-**En un clic, sur la démo publique partagée** : [DEMO_PUBLIQUE]. Tous les visiteurs y voient les
+**Sur la démo publique partagée** (adresse à venir). Tous les visiteurs y voient les
 mêmes dossiers, elle est remise à zéro toutes les heures, et le processus n'y est pas modifiable.
 
 **Sur votre poste**, avec Node.js 22.5 ou plus récent :
@@ -50,5 +52,5 @@ Ouvrir `presentation/index.html` dans Chrome ou Firefox (aucun serveur nécessai
 
 ## Licence
 
-Code sous licence MIT (voir [`demo/LICENSE`](demo/LICENSE)). Polices IBM Plex sous licence SIL Open
+Code sous licence MIT (voir [`LICENSE`](LICENSE)). Polices IBM Plex sous licence SIL Open
 Font License.

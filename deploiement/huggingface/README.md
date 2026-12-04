@@ -13,4 +13,4 @@ short_description: Un processus dessiné en BPMN 2.0 et exécuté par bpmn-serve
 # Guichet BPMN
 
 Démo publique partagée : tous les visiteurs voient les mêmes dossiers, remise à zéro toutes les heures.
-N'entrez pas vos vraies coordonnées. Le code et la présentation : [lien du dépôt GitHub].
+N'entrez pas vos vraies coordonnées. Le code et la présentation : https://github.com/tchabana/togoailab-ep28.
