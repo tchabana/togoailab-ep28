@@ -215,3 +215,12 @@ input:focus, select:focus { outline: none; background: #fff4c4; }
 }
 
 .erreur { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--bloque); color: #fff; padding: 10px 16px; font-weight: 600; z-index: 10; }
+
+/* démo publique partagée : un bandeau discret au-dessus du schéma */
+#bandeau-public {
+  position: fixed; left: 50%; top: 74px; transform: translateX(-50%); z-index: 50;
+  max-width: min(900px, 94vw); padding: 7px 14px; border-radius: 4px;
+  background: var(--encre, #101418); color: #fff; font-size: 13px; line-height: 1.4;
+  border-left: 4px solid #ffce00; box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
+#bandeau-public[hidden] { display: none; }

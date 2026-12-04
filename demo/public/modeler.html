@@ -39,7 +39,9 @@
       indice.className = r.ok ? 'indice enregistre' : 'indice';
       indice.textContent = r.ok
         ? `Déployé à ${new Date().toLocaleTimeString('fr-FR')} : les nouveaux dossiers suivent ce schéma.`
-        : 'Échec de l\'enregistrement.';
+        : r.status === 403
+          ? 'Déploiement réservé sur la démo publique. Pour modifier le processus, lancez votre propre copie (voir le dépôt GitHub).'
+          : 'Échec de l\'enregistrement.';
     });
   </script>
 </body>

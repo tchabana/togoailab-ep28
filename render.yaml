@@ -1,0 +1,14 @@
+# Render (offre gratuite) : New > Blueprint, puis choisir ce dépôt.
+services:
+  - type: web
+    name: guichet-bpmn
+    runtime: docker
+    plan: free
+    rootDir: demo
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /sante
+    envVars:
+      - key: JETON_EDITION
+        generateValue: true
+      - key: HOTES_PUBLICS
+        sync: false

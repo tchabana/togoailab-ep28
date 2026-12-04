@@ -1,0 +1,7 @@
+node_modules
+data
+processes/.history
+processes/*.svg
+docs
+Dockerfile
+.dockerignore

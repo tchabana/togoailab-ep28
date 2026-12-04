@@ -29,6 +29,9 @@ l'exposer, derrière un proxy HTTPS par exemple :
 HOST=0.0.0.0 HOTES_PUBLICS=demo.exemple.org JETON_EDITION=un-secret-long npm start
 ```
 
+- Exposée, la démo devient une **démo publique partagée** : un bandeau prévient les visiteurs, tout est
+  remis à zéro toutes les heures (`REMISE_MINUTES`, 0 pour jamais) et 100 dossiers au plus sont
+  acceptés (`MAX_DOSSIERS`). Le formulaire de dépôt ne garde que ses quatre champs, tronqués.
 - Exposée, la démo exige un jeton pour redéployer le schéma : celui de `JETON_EDITION`, ou un jeton
   tiré au hasard et affiché au démarrage. L'éditeur ne peut enregistrer que s'il est ouvert avec
   `/modeler.html?jeton=…` ; les visiteurs peuvent dessiner, pas déployer.

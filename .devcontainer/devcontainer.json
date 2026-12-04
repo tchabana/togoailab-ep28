@@ -1,0 +1,13 @@
+{
+  "name": "Guichet BPMN",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postCreateCommand": "cd demo && npm ci",
+  "postAttachCommand": "cd demo && npm run demo",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "Guichet BPMN", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": ["demo/README.md"] }
+  }
+}

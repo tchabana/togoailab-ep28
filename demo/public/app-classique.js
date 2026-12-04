@@ -249,6 +249,7 @@ source.onmessage = async (m) => {
   else if (ev.type === 'sms') afficherSms(true);
   else if (ev.type === 'modele') { await chargerModele(); planifierRafraichissement(); }
   else if (ev.type === 'erreur') erreur(ev.message);
+  else if (ev.type === 'reinitialise') location.reload();
 };
 
 await chargerModele();

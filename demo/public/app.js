@@ -203,7 +203,8 @@ document.addEventListener('submit', async (e) => {
 $('#depot').addEventListener('submit', async (e) => {
   e.preventDefault();
   const donnees = Object.fromEntries(new FormData(e.target));
-  await api('/api/dossiers', { method: 'POST', body: JSON.stringify(donnees) });
+  const r = await api('/api/dossiers', { method: 'POST', body: JSON.stringify(donnees) });
+  if (r.erreur) erreur(r.erreur);
 });
 
 async function afficherSms(nouveau) {
@@ -285,7 +286,18 @@ source.onmessage = async (m) => {
   else if (ev.type === 'sms') afficherSms(true);
   else if (ev.type === 'modele') { await chargerModele(); planifierRafraichissement(); }
   else if (ev.type === 'erreur') erreur(ev.message);
+  else if (ev.type === 'reinitialise') location.reload();
 };
+
+// Instance publique partagée : prévenir les visiteurs
+const config = await api('/api/config');
+if (config.public) {
+  const b = $('#bandeau-public');
+  b.hidden = false;
+  b.textContent = 'Démo publique partagée : tous les visiteurs voient les mêmes dossiers et les mêmes SMS. '
+    + "N'entrez pas vos vraies coordonnées."
+    + (config.remiseMinutes ? ` Remise à zéro toutes les ${config.remiseMinutes === 60 ? 'heures' : `${config.remiseMinutes} minutes`}.` : '');
+}
 
 const horloge = () => { $('#heure-tel').textContent = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
 horloge(); setInterval(horloge, 10000);

@@ -22,6 +22,14 @@ const JETON_EDITION = process.env.JETON_EDITION || (LOCAL ? '' : crypto.randomBy
 // Noms d'hôte acceptés : ce poste, plus ceux de HOTES_PUBLICS (ex. demo.exemple.org) quand elle est exposée.
 const HOTES = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`, `[::1]:${PORT}`,
   ...(process.env.HOTES_PUBLICS ?? '').split(',').map((h) => h.trim()).filter(Boolean)]);
+// GitHub Codespaces : la démo est servie sous <codespace>-<port>.app.github.dev
+if (process.env.CODESPACE_NAME && process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN) {
+  HOTES.add(`${process.env.CODESPACE_NAME}-${PORT}.${process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`);
+}
+// Instance publique partagée (démo exposée) : remise à zéro périodique et nombre de dossiers plafonné.
+const PUBLIC = !LOCAL;
+const REMISE_MINUTES = Number(process.env.REMISE_MINUTES ?? (PUBLIC ? 60 : 0));
+const MAX_DOSSIERS = Number(process.env.MAX_DOSSIERS ?? (PUBLIC ? 100 : 0));
 const MODELE = 'ExtraitNaissance';
 // Pause dans chaque tâche automatique, pour que le public voie le jeton avancer.
 const PAUSE_MS = Number(process.env.PAUSE_MS ?? 1100);
@@ -100,6 +108,25 @@ const configuration = new Configuration({
 const server = await BPMNServer.create(configuration, new Logger({ toConsole: false }));
 await server.definitions.rebuild();
 
+// Remise à zéro sans redémarrer : schéma d'origine, aucun dossier, aucun SMS. Les navigateurs rechargent.
+let prochaineRemise = null;
+async function remettreAZero() {
+  const xml = fs.readFileSync(path.join(ICI, 'modeles', `${MODELE}.origine.bpmn`), 'utf8');
+  await server.dataStore.deleteInstances({ name: MODELE });
+  await server.definitions.save(MODELE, xml);
+  sms.length = 0;
+  compteur = 0;
+  diffuser({ type: 'reinitialise' });
+}
+if (REMISE_MINUTES > 0) {
+  const periode = REMISE_MINUTES * 60_000;
+  prochaineRemise = Date.now() + periode;
+  setInterval(() => {
+    prochaineRemise = Date.now() + periode;
+    remettreAZero().catch((e) => console.error('Remise à zéro :', e));
+  }, periode);
+}
+
 // Chaque pas du moteur part vers les navigateurs : c'est ce qui fait avancer le jeton à l'écran.
 const SUIVIS = new Set(['start', 'wait', 'end', 'take', 'process.end', 'process.start']);
 server.listener.on('all', ({ event, context }) => {
@@ -119,10 +146,15 @@ server.listener.on('all', ({ event, context }) => {
 
 // --- API HTTP ----------------------------------------------------------------------------
 const app = express();
+// pour la sonde de l'hébergeur, qui n'utilise pas forcément le nom d'hôte public
+app.get('/sante', (_req, res) => res.send('ok'));
 // refuse les noms d'hôte inconnus : protège contre le « DNS rebinding » quand la démo tourne sur ce poste
 app.use((req, res, next) => (HOTES.has(req.get('host') ?? '') || !LOCAL && !process.env.HOTES_PUBLICS
   ? next() : res.status(421).send('Hôte non reconnu')));
-app.use(express.json({ limit: '5mb' }));
+// un schéma peut peser lourd ; le reste (dossiers, tâches) tient en quelques lignes
+const lireJsonModele = express.json({ limit: '5mb' });
+const lireJson = express.json({ limit: '20kb' });
+app.use((req, res, next) => (req.path === '/api/modele' ? lireJsonModele : lireJson)(req, res, next));
 app.use(express.static(path.join(ICI, 'public')));
 app.use('/vendor/bpmn-js', express.static(path.join(ICI, 'node_modules', 'bpmn-js', 'dist')));
 app.get('/vendor/camunda.json', (_req, res) =>
@@ -135,6 +167,8 @@ app.get('/api/evenements', (req, res) => {
   abonnes.add(res);
   req.on('close', () => abonnes.delete(res));
 });
+
+app.get('/api/config', (_req, res) => res.json({ public: PUBLIC, remiseMinutes: REMISE_MINUTES, prochaineRemise }));
 
 app.get('/api/modele', async (_req, res) => {
   res.json({ nom: MODELE, xml: await server.definitions.getSource(MODELE) });
@@ -183,9 +217,14 @@ app.get('/api/dossiers/:id', async (req, res) => {
 let compteur = 0;
 app.post('/api/dossiers', async (req, res) => {
   const existants = await server.dataStore.findInstances({ name: MODELE }, 'summary');
+  if (MAX_DOSSIERS && existants.length >= MAX_DOSSIERS) {
+    return res.status(429).json({ erreur: 'La démo publique est pleine : elle sera remise à zéro sous peu.' });
+  }
   compteur = Math.max(compteur, existants.length) + 1;
   const dossier = `D-${String(compteur).padStart(4, '0')}`;
-  const donnees = { ...req.body, dossier };
+  // seuls les champs du formulaire de dépôt, raccourcis : la démo publique ne stocke rien d'autre
+  const champ = (c) => String(req.body?.[c] ?? '').slice(0, 60);
+  const donnees = { prenom: champ('prenom'), nom: champ('nom'), lieu: champ('lieu'), telephone: champ('telephone'), dossier };
   // On répond tout de suite ; le navigateur suit l'exécution par les événements.
   res.json({ dossier });
   try {
