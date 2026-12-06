@@ -102,7 +102,9 @@ const configuration = new Configuration({
   appDelegate: (server) => new Delegue(server),
   // conditions et scripts du schéma s'exécutent dans un bac à sable (QuickJS), jamais dans Node.js :
   // un schéma déployé depuis l'éditeur ne peut ni lire les fichiers ni appeler le réseau
-  scriptHandler: () => new SandboxScriptHandler(),
+  // 200 ms par défaut : trop court sur une petite machine d'hébergement gratuite (le délai compte aussi
+  // la création du contexte QuickJS). 2 s arrêtent toujours une boucle infinie.
+  scriptHandler: () => new SandboxScriptHandler({ timeLimit: Number(process.env.SCRIPT_TIME_LIMIT_MS || 2000) }),
 });
 
 const server = await BPMNServer.create(configuration, new Logger({ toConsole: false }));
