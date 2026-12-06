@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101418">
   <title>Guichet BPMN : extrait d'acte de naissance</title>
   <link rel="stylesheet" href="/vendor/bpmn-js/assets/diagram-js.css">
   <link rel="stylesheet" href="/vendor/bpmn-js/assets/bpmn-js.css">
@@ -63,6 +65,13 @@
       <div id="taches-agent" class="parapheur"><p class="vide">Parapheur vide.</p></div>
     </section>
   </main>
+
+  <!-- Sur téléphone : une zone à la fois -->
+  <nav id="vues" aria-label="Zones du guichet">
+    <button type="button" data-vue="citoyen">Citoyen<span class="pastille" hidden></span></button>
+    <button type="button" data-vue="processus">Le dossier</button>
+    <button type="button" data-vue="agent">Agent<span class="pastille" hidden></span></button>
+  </nav>
 
   <!-- encre des tampons : un bord irrégulier, comme un vrai coup de tampon -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">

@@ -5,6 +5,8 @@ Présentation et démo de l'épisode 28 de *Tech | Data | Intelligence Artificie
 
 **Le replay** : [l'intervention sur YouTube, à partir de 39:34](https://www.youtube.com/live/bUrbjmWhjhw?t=2374).
 
+**La démo en ligne** : [guichet-bpmn.onrender.com](https://guichet-bpmn.onrender.com).
+
 | Dossier | Contenu |
 |---|---|
 | [`demo/`](demo/) | Le guichet BPMN : un processus dessiné avec bpmn-js et exécuté par bpmn-server. Voir son [README](demo/README.md). |
@@ -19,8 +21,9 @@ mensuel de Codespaces) :
 
 La démo démarre seule et s'ouvre dans un onglet. Vous pouvez y modifier le processus et le déployer.
 
-**Sur la démo publique partagée** (adresse à venir). Tous les visiteurs y voient les
-mêmes dossiers, elle est remise à zéro toutes les heures, et le processus n'y est pas modifiable.
+**Sur la démo publique partagée** : [guichet-bpmn.onrender.com](https://guichet-bpmn.onrender.com).
+Si personne ne l'a ouverte depuis un quart d'heure, elle met environ une minute à se réveiller. Tous
+les visiteurs y voient les mêmes dossiers, elle est remise à zéro toutes les heures, et le processus n'y est pas modifiable.
 
 **Sur votre poste**, avec Node.js 22.5 ou plus récent :
 
@@ -39,9 +42,9 @@ schéma, se remet à zéro toutes les heures et accepte au plus 100 dossiers (vo
 - **Render** (offre gratuite) : New, Blueprint, choisir ce dépôt (`render.yaml`). Renseigner
   `HOTES_PUBLICS` avec l'adresse attribuée, par exemple `guichet-bpmn.onrender.com`. Le service
   s'endort après un quart d'heure sans visite ; le réveil prend environ une minute.
-- **Hugging Face Spaces** : créer un Space de type Docker, vide, puis
-  `deploiement/huggingface/publier.sh <utilisateur>/<space>` (git-lfs requis). Dans les réglages du
-  Space, ajouter les secrets `JETON_EDITION` et `HOTES_PUBLICS` (`<utilisateur>-<space>.hf.space`).
+- **Hugging Face Spaces** (abonnement PRO requis pour un Space Docker) : se connecter avec
+  `hf auth login`, puis `deploiement/huggingface/publier.sh <utilisateur>/<space>`. Le script crée le
+  Space, règle `JETON_EDITION` et `HOTES_PUBLICS`, puis envoie la démo.
 
 ## Ouvrir la présentation
 

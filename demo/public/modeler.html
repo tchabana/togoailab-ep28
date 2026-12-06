@@ -2,6 +2,17 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    #petit-ecran { display: none; }
+    @media (max-width: 900px) {
+      #petit-ecran { display: block; position: fixed; inset: auto 12px 12px; z-index: 20; padding: 12px 14px;
+        background: #101418; color: #fff; font: 14px/1.4 Plex, system-ui, sans-serif; border-left: 4px solid #ffce00; }
+      body.modeler header .indice { display: none; }
+      #espace { grid-template-columns: 1fr !important; }
+      #proprietes { display: none; }
+    }
+  </style>
   <title>Modifier le processus : extrait d'acte de naissance</title>
   <link rel="stylesheet" href="/modeleur/modeleur.css">
   <link rel="stylesheet" href="style.css">
@@ -14,6 +25,8 @@
     <button class="bouton" id="enregistrer" style="width:auto;margin:0;padding:8px 18px">Enregistrer et déployer</button>
     <a href="/" target="guichet">Retour au guichet</a>
   </header>
+  <div id="petit-ecran">L'éditeur de processus demande un écran d'ordinateur. Sur téléphone, vous pouvez
+    regarder le schéma ; pour le modifier, ouvrez la démo sur un poste.</div>
   <div id="espace">
     <div id="modeleur"></div>
     <aside id="proprietes"></aside>

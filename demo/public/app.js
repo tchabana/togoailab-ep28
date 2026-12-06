@@ -23,11 +23,80 @@ let jeton = null;         // le cercle jaune
 let halo = null;
 let tachesVues = new Set();
 
+// ----------------------------------------------------------------------------- petit écran
+// Sur téléphone, une zone à la fois (onglets en bas). Le schéma est cadré à sa hauteur et suit le
+// jeton ; un doigt le fait glisser, deux doigts zooment.
+const mobile = matchMedia('(max-width: 900px)');
+let geste = 0;   // instant du dernier geste sur le schéma : on ne recadre pas sous le doigt
+
+function cadrer() {
+  canvas().resized();
+  if (!mobile.matches) { canvas().zoom('fit-viewport', 'auto'); return; }
+  const { inner, outer } = canvas().viewbox();
+  if (!outer.width || !outer.height || !inner.width) return;
+  const marge = 24;
+  const echelle = Math.min(1, outer.height / (inner.height + 3 * marge));
+  const largeur = outer.width / echelle, hauteur = outer.height / echelle;
+  const x = limiter((position?.x ?? inner.x) - largeur / 2, inner, largeur, marge);
+  canvas().viewbox({ x, y: inner.y + inner.height / 2 - hauteur / 2, width: largeur, height: hauteur });
+}
+function limiter(x, inner, largeur, marge) {
+  const min = inner.x - marge, max = inner.x + inner.width + marge - largeur;
+  return max < min ? (min + max) / 2 : Math.min(max, Math.max(min, x));
+}
+function suivre(p) {
+  if (!mobile.matches || Date.now() - geste < 6000) return;
+  const vb = canvas().viewbox();
+  const x = limiter(p.x - vb.width / 2, vb.inner, vb.width, 24);
+  if (Math.abs(x - vb.x) > 1) canvas().scroll({ dx: (vb.x - x) * vb.scale, dy: 0 });
+}
+
+function vue(nom) {
+  document.body.dataset.vue = nom;
+  if (nom === 'citoyen') delete $('#vues [data-vue="citoyen"]').dataset.sms;
+  document.querySelectorAll('#vues button').forEach((b) => b.setAttribute('aria-current', b.dataset.vue === nom ? 'page' : 'false'));
+  if (nom === 'processus' && position) { geste = 0; suivre(position); }
+}
+function pastille(nom, n) {
+  const p = $(`#vues [data-vue="${nom}"] .pastille`);
+  const avant = Number(p.textContent || 0);
+  p.textContent = n || ''; p.hidden = !n;
+  if (n > avant && document.body.dataset.vue !== nom) { p.classList.remove('neuve'); void p.offsetWidth; p.classList.add('neuve'); }
+}
+$('#vues').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) vue(b.dataset.vue); });
+vue('citoyen');
+
+// la zone du schéma change de taille (rotation, bandeau masqué, fiche qui grandit) : on recadre
+let finCadrage = null;
+new ResizeObserver(() => { clearTimeout(finCadrage); finCadrage = setTimeout(cadrer, 120); }).observe($('#canevas'));
+
+const conteneur = $('#canevas');
+let doigts = null;
+const points = (e) => [...e.touches].map((t) => ({ x: t.clientX, y: t.clientY }));
+conteneur.addEventListener('touchstart', (e) => { geste = Date.now(); doigts = points(e); }, { passive: true });
+conteneur.addEventListener('touchmove', (e) => {
+  if (!doigts) return;
+  e.preventDefault();
+  geste = Date.now();
+  const p = points(e);
+  if (p.length === 1 && doigts.length === 1) {
+    canvas().scroll({ dx: p[0].x - doigts[0].x, dy: p[0].y - doigts[0].y });
+  } else if (p.length === 2 && doigts.length === 2) {
+    const ecart = (a) => Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+    const r = conteneur.getBoundingClientRect();
+    const centreGeste = { x: (p[0].x + p[1].x) / 2 - r.left, y: (p[0].y + p[1].y) / 2 - r.top };
+    canvas().zoom(Math.min(2, Math.max(0.15, canvas().zoom() * ecart(p) / ecart(doigts))), centreGeste);
+  }
+  doigts = p;
+}, { passive: false });
+conteneur.addEventListener('touchend', (e) => { doigts = e.touches.length ? points(e) : null; });
+
+
 // ---------------------------------------------------------------------------------- modèle
 async function chargerModele() {
   const { xml } = await api('/api/modele');
   await viewer.importXML(xml);
-  canvas().zoom('fit-viewport', 'auto');
+  cadrer();
   formulaires = {};
   registre().forEach((el) => {
     const valeurs = el.businessObject?.extensionElements?.values ?? [];
@@ -54,6 +123,7 @@ function poser(p) {
   position = p;
   halo.setAttribute('cx', p.x); halo.setAttribute('cy', p.y + 1); halo.style.display = halo.dataset.actif ? '' : 'none';
   jeton.setAttribute('transform', `translate(${p.x} ${p.y})`); jeton.style.display = '';
+  suivre(p);
 }
 function attendre(oui) { halo.dataset.actif = oui ? '1' : ''; halo.style.display = oui && jeton.style.display === '' ? '' : 'none'; }
 
@@ -141,6 +211,8 @@ function afficherJournal(d) {
         <div class="tampons">${html}</div>
       </div>
     </div>`;
+  // sur téléphone la fiche a une hauteur fixe : on montre le dernier tampon
+  if (mobile.matches) { const f = $('#chemise .fiche'); f.scrollTop = f.scrollHeight; }
 }
 
 // ------------------------------------------------------------------- listes et tâches
@@ -150,7 +222,7 @@ async function afficherPuces() {
   $('#dossiers').innerHTML = dossiers.map((d) =>
     `<button class="puce ${d.id === choisi ? 'choisie' : ''}" data-id="${d.id}" data-statut="${d.statut}">${echapper(d.dossier)}</button>`).join('');
 }
-$('#dossiers').addEventListener('click', (e) => { const id = e.target.dataset?.id; if (id) choisir(id); });
+$('#dossiers').addEventListener('click', (e) => { const id = e.target.dataset?.id; if (id) { vue('processus'); choisir(id); } });
 
 function champ(f) {
   const id = 'c-' + echapper(f.id);
@@ -179,6 +251,8 @@ async function afficherTaches() {
   const agent = taches.filter((t) => t.assigne !== 'citoyen');
   $('#taches-citoyen').innerHTML = citoyen.length ? `<div class="a-faire">À faire</div>${citoyen.map(fiche).join('')}` : '';
   $('#taches-agent').innerHTML = agent.length ? agent.map(fiche).join('') : '<p class="vide">Parapheur vide.</p>';
+  pastille('citoyen', citoyen.length);
+  pastille('agent', agent.length);
   taches.forEach((t) => tachesVues.add(t.id));
 }
 
@@ -197,6 +271,7 @@ document.addEventListener('submit', async (e) => {
   f.classList.add('signee');
   await new Promise((r) => setTimeout(r, 450));
   if (f.dataset.instance !== choisi) await choisir(f.dataset.instance);
+  vue('processus');
   await api(`/api/taches/${f.dataset.tache}`, { method: 'POST', body: JSON.stringify(donnees) });
 });
 
@@ -205,6 +280,7 @@ $('#depot').addEventListener('submit', async (e) => {
   const donnees = Object.fromEntries(new FormData(e.target));
   const r = await api('/api/dossiers', { method: 'POST', body: JSON.stringify(donnees) });
   if (r.erreur) erreur(r.erreur);
+  else vue('processus');
 });
 
 async function afficherSms(nouveau) {
@@ -212,6 +288,8 @@ async function afficherSms(nouveau) {
   $('#sms').innerHTML = liste.length
     ? liste.slice(0, 3).map((m, i) => `<div class="sms ${nouveau && i === 0 ? 'nouveau' : ''}"><span class="quand">${heure(m.date)} · ${echapper(m.telephone)}</span>${echapper(m.texte)}</div>`).join('')
     : '<p class="vide">Aucun message</p>';
+  // sur téléphone, un SMS reçu pendant qu'on regarde ailleurs se signale sur l'onglet du citoyen
+  if (nouveau && liste.length && document.body.dataset.vue !== 'citoyen') $('#vues [data-vue="citoyen"]').dataset.sms = '1';
 }
 
 // -------------------------------------------------- événements du moteur, joués dans l'ordre
@@ -294,6 +372,8 @@ const config = await api('/api/config');
 if (config.public) {
   const b = $('#bandeau-public');
   b.hidden = false;
+  b.title = 'Masquer';
+  b.addEventListener('click', () => { b.hidden = true; cadrer(); });
   b.textContent = 'Démo publique partagée : tous les visiteurs voient les mêmes dossiers et les mêmes SMS. '
     + "N'entrez pas vos vraies coordonnées."
     + (config.remiseMinutes ? ` Remise à zéro toutes les ${config.remiseMinutes === 60 ? 'heures' : `${config.remiseMinutes} minutes`}.` : '');
